@@ -103,6 +103,20 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      # gradle-wrapper.jar is gitignored in older checkouts (it was in
+      # .gitignore until 2026-12-06), so a fresh GitHub checkout may not
+      # have it and ./gradlew fails with "Unable to access jarfile".
+      # Restore the exact Gradle 9.6.0 jar if it is missing. The URL is
+      # verified: its sha256 matches the local jar (497c8c2a...).
+      - name: Restore gradle-wrapper.jar if missing
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            curl -fsSL -o gradle/wrapper/gradle-wrapper.jar \
+              https://raw.githubusercontent.com/gradle/gradle/v9.6.0/gradle/wrapper/gradle-wrapper.jar
+            echo "Downloaded gradle-wrapper.jar (Gradle 9.6.0)."
+          fi
+          ls -la gradle/wrapper/gradle-wrapper.jar
+
       - name: Run unit tests and build the debug APK
         run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
 

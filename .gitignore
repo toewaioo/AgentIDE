@@ -22,10 +22,6 @@ app/build/
 *.dex
 *.class
 local.properties
-# Generated wrapper jar — regenerate with `gradle wrapper` (Gradle 9.6.0).
-# The gradlew scripts ARE committed once generated; the jar is not.
-gradle/wrapper/gradle-wrapper.jar
-
 # --- Android SDK / NDK ---
 *.hprof
 
