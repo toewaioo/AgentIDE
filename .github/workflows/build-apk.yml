@@ -94,6 +94,15 @@ jobs:
             echo "This APK will NOT install over builds signed with the pinned key."
           fi
 
+      # gradlew needs its executable bit. Uploading the tree to GitHub
+      # through the web UI (or pushing from Windows) strips it, so the
+      # runner fails with "./gradlew: Permission denied" (exit 126,
+      # seen 2026-12-06). Restoring it here keeps the workflow working
+      # no matter how the files reached GitHub. (The local git index
+      # already has gradlew at 100755.)
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
       - name: Run unit tests and build the debug APK
         run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
 
