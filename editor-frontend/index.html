@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      AgentIDE editor + terminal host page.
+      Loaded from local assets via WebViewAssetLoader only
+      (https://appassets.androidplatform.net/assets/editor/index.html).
+      There are NO external URLs here: no CDN, no fonts, no analytics.
+      If this page is ever opened over http(s), it must refuse to run.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>AgentIDE Editor</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #0d1117; overflow: hidden; }
+      #editor, #terminal { width: 100%; height: 100%; }
+      #terminal { display: none; }
+      body[data-view="terminal"] #editor { display: none; }
+      body[data-view="terminal"] #terminal { display: block; }
+      #load-error {
+        display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+        background: #7f1d1d; color: #fff; font: 14px sans-serif;
+        padding: 12px; white-space: pre-wrap; word-break: break-word;
+      }
+    </style>
+    <!--
+      Load watchdog (device-test fix, 2026-11-29): if the editor
+      module fails to load (e.g. a blocked script), the page used to
+      sit dark and empty with no clue. Now a failed load shows a
+      visible message, so a screenshot tells us what broke.
+    -->
+    <script>
+      window.__agentIDE_ready = false
+      window.addEventListener('error', function (e) {
+        var d = document.getElementById('load-error')
+        if (d) {
+          d.style.display = 'block'
+          d.textContent = 'Editor failed to load: ' + (e.message || e.filename || 'unknown error')
+        }
+      }, true)
+      setTimeout(function () {
+        if (!window.__agentIDE_ready) {
+          var d = document.getElementById('load-error')
+          if (d) {
+            d.style.display = 'block'
+            d.textContent = 'Editor did not start in time. Try reopening the tab.'
+          }
+        }
+      }, 8000)
+    </script>
+  </head>
+  <body data-view="editor">
+    <div id="load-error"></div>
+    <div id="editor"></div>
+    <div id="terminal"></div>
+    <script type="module" src="/src/editor.ts"></script>
+    <script type="module" src="/src/lsp.ts"></script>
+    <script type="module" src="/src/terminal.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AgentIDE — AndroidManifest.
+  Package: com.agentide. minSdk 24, targetSdk 36.
+
+  Storage (v0.10.0, Ko's request): projects can live on phone
+  storage (/storage/emulated/0/AgentIDE) via MANAGE_EXTERNAL_STORAGE
+  ("All files access"), so they survive an uninstall and are visible
+  in any file manager. The switch is opt-in, in Settings → Project
+  storage, and the app falls back to app-private storage whenever
+  the access is off or revoked. The Linux runtime itself stays in
+  app-private storage (the guest rootfs needs exec-adjacent
+  behaviour external storage does not give). This app is sideloaded,
+  not Play-distributed, so no Play all-files-access declaration
+  applies. See docs/SECURITY.md — "Filesystem".
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Network is required only for AI provider calls made by the
+         locally-running OpenCode server and for downloading the
+         Termux bootstrap / OpenCode release. No remote dev server
+         is ever required. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Phone storage for projects (v0.10.0): All-files access on
+         API 30+. Below API 30 the legacy write permission covers it. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <!-- Foreground service: keeps the local runtime / OpenCode server
+         alive while a terminal or agent session is active. The service
+         type is declared on the service itself (dataSync is the
+         closest fitting type for a local dev server; see
+         RuntimeService docs in Phase 12 before changing it). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Wake lock is used only while a long-running local process
+         (e.g. a test run) is explicitly kept alive by the user. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.keyboard" android:required="false" />
+
+    <application
+        android:name=".AgentIDEApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AgentIDE"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Runtime foreground service (Phase 12): keeps the local
+             runtime / OpenCode server alive while a terminal or agent
+             session is active. Implementation is
+             com.agentide.runtime.manager.RuntimeService. -->
+        <service
+            android:name="com.agentide.runtime.manager.RuntimeService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Export sharing (v0.11.0): FileProvider serves exported
+             ZIPs and single files to the share sheet, one file at
+             a time (see res/xml/file_paths.xml). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+</manifest>

@@ -1,0 +1,122 @@
+# AgentIDE — version catalog.
+#
+# Versions below are the pinned Phase 1 versions. The versions marked
+# "pinned (verified)" were verified against upstream releases before
+# Phase 1 was written. The versions marked "to verify at first build"
+# are stable, widely used releases chosen for Phase 1; they must be
+# confirmed compatible with AGP 9.5.0 / Kotlin 2.4.21 when the first
+# real Gradle build runs (no JDK/Android SDK exists on the authoring
+# VM, so no build has been run yet — see docs/BUILD.md).
+#
+# Do NOT invent or silently bump a version. Change a version only
+# after checking the upstream release notes and recording the change
+# in docs/CHANGELOG.md.
+
+[versions]
+# --- Pinned (verified) -------------------------------------------------------
+agp = "9.5.0"
+kotlin = "2.4.21"
+# KSP 2.3.14 is the version supplied by the Phase 1 research brief.
+# NOTE: KSP's published scheme normally pairs a KSP release with a
+# Kotlin release (e.g. KSP 2.3.x <-> Kotlin 2.3.x). A "2.3.14" KSP
+# against Kotlin 2.4.21 MUST be re-verified at first build; if the
+# KSP plugin fails to resolve, use the KSP release published for
+# Kotlin 2.4.21 and record it in docs/CHANGELOG.md.
+ksp = "2.3.14"
+compileSdk = "36"
+targetSdk = "36"
+minSdk = "24"
+ndk = "28.2.13676358"
+# SoraX editor engine (v0.23.0) — vendored at soraX/ and built
+# from source via includeBuild; the "soraX:..." coordinates are
+# placeholders replaced with the matching soraX project.
+sorax = "0.24.7"
+# NOTE (2026-11-29, corrected): Compose BOM 2025.10.01 pins
+# Compose **1.9.4** (not 1.10.3 as first recorded — verified from
+# the BOM POM on Google Maven and from the resolved dependency
+# tree). Material3 is 1.4.0. Both are compatible with compileSdk 36.
+composeBom = "2025.10.01"
+navigationCompose = "2.9.5"
+hilt = "2.60.1"
+room = "3.0.3"
+datastore = "1.3.0"
+# --- Supporting libraries (to verify at first build) -------------------------
+okhttp = "4.12.0"
+# androidx.security:security-crypto 1.1.0 (stable, verified on Google
+# Maven 2026-11-29) — EncryptedSharedPreferences for SecureStorage.
+securityCrypto = "1.1.0"
+kotlinxSerialization = "1.9.0"
+kotlinxCoroutines = "1.10.2"
+lifecycle = "2.9.4"
+activityCompose = "1.11.0"
+junit = "4.13.2"
+androidxTestJunit = "1.3.0"
+espresso = "3.7.0"
+
+[libraries]
+# SoraX editor engine (v0.23.0) — see the note on `sorax` above.
+sorax-editor = { module = "soraX:editor", version.ref = "sorax" }
+sorax-language-textmate = { module = "soraX:language-textmate", version.ref = "sorax" }
+sorax-oniguruma-native = { module = "soraX:oniguruma-native", version.ref = "sorax" }
+# Compose BOM — platform, no version on the individual artifacts.
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+# There is NO androidx.compose.material3:material3-icons-extended artifact
+# (verified 2026-11-29: maven-metadata 404 on Google Maven). The icons
+# package androidx.compose.material.icons lives in the Material 2 icons
+# artifacts, managed by the Compose BOM at 1.7.8; they work fine with
+# Material 3 UI. Pinned explicitly here so the version is never empty.
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version = "1.7.8" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycle" }
+
+# Hilt (KSP — never kapt).
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
+
+# Room 3.0.3 — new androidx.room3 group, KSP-only, Kotlin-only.
+# There is NO room3-ktx artifact (verified 2026-11-29: 404 on Google
+# Maven); coroutines support is built into room3-runtime, and the
+# classes live in the androidx.room3 package, not androidx.room.
+# See https://developer.android.com/jetpack/androidx/releases/room
+androidx-room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "room" }
+androidx-room3-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "room" }
+
+# DataStore (Preferences).
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+
+# Networking / serialization (OpenCode HTTP + SSE).
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+# EncryptedSharedPreferences (Keystore-backed) for SecureStorage.
+androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.16.0" }
+
+# Testing.
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+
+[plugins]
+# AGP 9.5.0 has BUILT-IN Kotlin support. Do NOT apply
+# org.jetbrains.kotlin.android — that plugin no longer exists as a
+# separate plugin in AGP 9 and applying it breaks the build.
+# The only Kotlin plugin applied is the Compose plugin below, with
+# version = Kotlin version.
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

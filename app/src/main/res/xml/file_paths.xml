@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider paths (v0.11.0, export): the share sheet gets read
+  access to exactly these locations — exported ZIPs in the app
+  cache, projects in internal storage, and projects on phone
+  storage. Nothing else is shared.
+-->
+<paths>
+    <cache-path name="exports" path="exports/" />
+    <files-path name="projects" path="projects/" />
+    <external-path name="phone-projects" path="AgentIDE/" />
+</paths>

@@ -1,0 +1,48 @@
+# AgentIDE .gitignore
+
+# Pinned debug signing key (v0.5.8) — the file lives in the
+# repo dir so it survives VM replacements, but it must never
+# be committed: anyone with it can sign updates as this debug
+# build. If it is ever lost, debug updates break again and
+# Ko must uninstall once.
+debug.keystore
+
+# --- Gradle / Android ---
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+build/
+app/build/
+*/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+local.properties
+# Generated wrapper jar — regenerate with `gradle wrapper` (Gradle 9.6.0).
+# The gradlew scripts ARE committed once generated; the jar is not.
+gradle/wrapper/gradle-wrapper.jar
+
+# --- Android SDK / NDK ---
+*.hprof
+
+# --- Node / editor frontend ---
+editor-frontend/node_modules/
+editor-frontend/dist/
+# Generated Monaco/xterm.js bundle — rebuilt with `npm run build`
+# in editor-frontend/ (see docs/BUILD.md). Never commit the 15 MB output.
+app/src/main/assets/editor/
+
+# --- Room schema exports (kept: schema history is valuable) ---
+# (intentionally NOT ignored: app/schemas/ or */schemas/ stays in git)
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
