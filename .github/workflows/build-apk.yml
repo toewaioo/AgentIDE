@@ -62,8 +62,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # v4, not v3: v3's default package list included the deprecated
+      # `tools` package, which Google no longer serves — the run failed
+      # with "Failed to find package 'tools'" and sdkmanager exit code 1
+      # (seen 2026-12-06). v4 dropped `tools` from the defaults and only
+      # warns instead of failing if it is ever requested explicitly.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install NDK, CMake, platform and build-tools
         run: |
@@ -98,4 +103,3 @@ jobs:
           name: agentide-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
-          
