@@ -31,7 +31,14 @@ class GuestEntryExistsTest {
         val dir = Files.createTempDirectory("guest-entry").toFile()
         try {
             val link = dir.resolve("sh").toPath()
-            Files.createSymbolicLink(link, Path.of("/bin/busybox"))
+            // The target must not exist on ANY host. The original
+            // target was /bin/busybox (Alpine's /bin/sh -> /bin/busybox),
+            // but GitHub's Ubuntu runners DO have /bin/busybox, so
+            // isFile was true there and this test failed on CI
+            // (2026-12-06) while passing locally. A path under a
+            // directory that cannot exist keeps the premise true
+            // everywhere; the dangling-link behaviour is identical.
+            Files.createSymbolicLink(link, Path.of("/agentide-test-no-such-dir/busybox"))
             // The exact trap: isFile follows the link and finds
             // nothing on the host.
             assertFalse(link.toFile().isFile)
